@@ -11,93 +11,102 @@
 <style>
 :root {
   --red:#C0001A;--red-light:#FBEAEA;--red-dark:#7A0010;
-  --amber:#BA7517;--amber-light:#FAEEDA;
-  --coral:#D85A30;--coral-light:#FAECE7;
-  --bg:#F4F6F5;--card:#FFFFFF;--text:#1a1a1a;--text2:#6b7280;
-  --border:rgba(0,0,0,0.10);--radius:14px;--radius-sm:9px;
+  --amber:#B45309;--amber-light:#FAEEDA;
+  --coral:#C0001A;--coral-light:#FBEAEA;
+  --bg:#F4F4F5;--card:#FFFFFF;--text:#171717;--text2:#525252;--text3:#737373;
+  --border:rgba(0,0,0,0.08);--radius:16px;--radius-sm:10px;
+  --ease:cubic-bezier(0.22,1,0.36,1);
   --safe-bottom:env(safe-area-inset-bottom,0px);
 }
 @media(prefers-color-scheme:dark){:root:not(.light){
-  --bg:#0f1410;--card:#1c2420;--text:#f0f4f2;--text2:#8a9e96;
-  --border:rgba(255,255,255,0.10);--red-light:#3d0008;--red-dark:#f5a0a8;
-  --amber-light:#2d1f05;--coral-light:#2d1208;
+  --bg:#141415;--card:#1c1c1e;--text:#ededed;--text2:#a1a1a6;--text3:#85858b;
+  --border:rgba(255,255,255,0.08);--red-light:#3a0d12;--red-dark:#f5a0a8;
+  --amber:#f0b45a;--amber-light:#2d1f05;--coral:#ff6b74;--coral-light:#3a0d12;
 }}
 :root.dark{
-  --bg:#0f1410;--card:#1c2420;--text:#f0f4f2;--text2:#8a9e96;
-  --border:rgba(255,255,255,0.10);--red-light:#3d0008;--red-dark:#f5a0a8;
-  --amber-light:#2d1f05;--coral-light:#2d1208;
+  --bg:#141415;--card:#1c1c1e;--text:#ededed;--text2:#a1a1a6;--text3:#85858b;
+  --border:rgba(255,255,255,0.08);--red-light:#3a0d12;--red-dark:#f5a0a8;
+  --amber:#f0b45a;--amber-light:#2d1f05;--coral:#ff6b74;--coral-light:#3a0d12;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(80px + var(--safe-bottom));overscroll-behavior:none;}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:calc(80px + var(--safe-bottom));overscroll-behavior:none;}
 .header{background:var(--red);color:white;padding:52px 20px 16px;position:sticky;top:0;z-index:50;}
-.header h1{font-size:22px;font-weight:700;letter-spacing:-0.5px;}
-.header p{font-size:13px;opacity:0.75;margin-top:2px;}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:0.5px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,0.08);}
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 0 8px;background:none;border:none;cursor:pointer;color:var(--text2);font-family:inherit;font-size:9px;gap:3px;-webkit-user-select:none;transition:color 0.15s;}
-.nav-btn svg{width:22px;height:22px;stroke-width:1.8;}
+.header h1{font-size:22px;font-weight:600;letter-spacing:-0.2px;line-height:28px;}
+.header p{font-size:13px;opacity:0.8;margin-top:0;line-height:20px;}
+.theme-btn{background:rgba(255,255,255,0.16);border:none;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:white;cursor:pointer;-webkit-user-select:none;transition:background-color 150ms var(--ease);}
+.theme-btn:active{background:rgba(255,255,255,0.28);}
+.ic{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:0.5px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);z-index:100;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0;background:none;border:none;cursor:pointer;color:var(--text3);font-family:inherit;font-size:10px;font-weight:500;gap:4px;-webkit-user-select:none;transition:color 150ms var(--ease);}
+.nav-btn svg{width:24px;height:24px;stroke-width:1.5;}
 .nav-btn.active{color:var(--red);}
-.nav-btn.active svg{stroke-width:2.2;}
-.section{display:none;padding:16px 16px 0;animation:fadeIn 0.2s ease;}
+.section{display:none;padding:16px 16px 0;animation:fadeIn 240ms var(--ease);}
 .section.active{display:block;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:12px;overflow:hidden;}
-.card-header{padding:14px 16px 10px;font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;border-bottom:0.5px solid var(--border);}
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
-.stat-card{background:var(--card);border-radius:var(--radius-sm);border:0.5px solid var(--border);padding:12px;text-align:center;}
-.stat-num{font-size:24px;font-weight:700;color:var(--red);}
-.stat-label{font-size:11px;color:var(--text2);margin-top:2px;}
-.list-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:0.5px solid var(--border);}
+.card-header{padding:16px 16px 12px;font-size:15px;font-weight:600;color:var(--text);border-bottom:0.5px solid var(--border);display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.card-hint{font-size:12px;font-weight:400;color:var(--text3);}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.stat-card{background:var(--card);border-radius:var(--radius);border:0.5px solid var(--border);padding:12px 16px;}
+.stat-num{font-size:28px;font-weight:500;line-height:32px;color:var(--text);font-variant-numeric:tabular-nums;}
+.stat-label{font-size:13px;color:var(--text2);margin-top:4px;}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:0.5px solid var(--border);}
 .list-row:last-child{border-bottom:none;}
-.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;}
+.avatar{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0;background:var(--red);color:white;font-family:ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:0;}
 .info{flex:1;min-width:0;}
 .info-name{font-size:15px;font-weight:600;}
-.info-sub{font-size:12px;color:var(--text2);margin-top:1px;}
-.badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0;}
-.badge-green{background:var(--red-light);color:var(--red-dark);}
-.badge-amber{background:var(--amber-light);color:var(--amber);}
-.badge-coral{background:var(--coral-light);color:var(--coral);}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-family:inherit;font-weight:500;cursor:pointer;-webkit-user-select:none;transition:opacity 0.1s;}
-.btn:active{opacity:0.7;}
+.info-sub{font-size:13px;color:var(--text2);margin-top:2px;line-height:16px;}
+.jg{display:inline-flex;align-items:center;gap:4px;}
+.jg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.badge{font-size:13px;font-weight:500;flex-shrink:0;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;}
+.badge-green{color:var(--text2);}
+.badge-amber{color:var(--amber);}
+.badge-coral{color:var(--coral);font-weight:600;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:var(--radius-sm);border:0.5px solid var(--border);background:var(--card);color:var(--text);font-size:15px;font-family:inherit;font-weight:500;cursor:pointer;-webkit-user-select:none;transition:transform 120ms var(--ease),background-color 150ms var(--ease);}
+.btn:active{transform:scale(0.98);}
 .btn-primary{background:var(--red);color:white;border-color:var(--red);}
 .btn-full{width:100%;justify-content:center;}
-.btn-sm{padding:8px 14px;font-size:13px;}
-.form-group{padding:14px 16px;border-bottom:0.5px solid var(--border);}
+.btn-sm{padding:8px 16px;font-size:14px;}
+.form-group{padding:12px 16px;border-bottom:0.5px solid var(--border);}
 .form-group:last-child{border-bottom:none;}
-.form-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px;display:block;}
-input[type=text],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;font-size:16px;font-family:inherit;color:var(--text);outline:none;-webkit-appearance:none;}
+.form-label{font-size:13px;color:var(--text2);font-weight:500;margin-bottom:8px;display:block;}
+input[type=text],input[type=number],input[type=date],input[type=time],textarea,select{width:100%;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:16px;font-family:inherit;color:var(--text);outline:none;-webkit-appearance:none;}
 input:focus,textarea:focus,select:focus{border-color:var(--red);}
 textarea{resize:vertical;min-height:80px;}
-.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 12px;}
 .check-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);border:0.5px solid var(--border);font-size:14px;cursor:pointer;-webkit-user-select:none;}
 .check-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--red);flex-shrink:0;padding:0;}
-.training-row{padding:14px 16px;border-bottom:0.5px solid var(--border);}
+.training-row{padding:12px 16px;border-bottom:0.5px solid var(--border);}
 .training-row:last-child{border-bottom:none;}
 .training-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
-.training-date{font-size:14px;font-weight:600;}
-.tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--red-light);color:var(--red-dark);font-weight:500;}
-.tag-turnier{background:#EEF2FF;color:#3730a3;}
-@media(prefers-color-scheme:dark){.tag-turnier{background:#1e1b4b;color:#a5b4fc;}}
-.training-note{font-size:13px;color:var(--text2);line-height:1.4;}
-.training-players{font-size:12px;color:var(--text2);margin-top:4px;}
-.att-dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
-.dot{width:11px;height:11px;border-radius:50%;}
-.dot-present{background:var(--red);}
-.dot-absent{background:var(--border);}
-.wa-preview{background:#fbeaea;border-radius:var(--radius);padding:14px;margin:12px 16px;}
+.training-date{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--red-light);color:var(--red-dark);font-weight:500;}
+.tag-turnier{background:var(--bg);color:var(--text);box-shadow:inset 0 0 0 0.5px var(--border);}
+.training-note{font-size:14px;color:var(--text2);line-height:20px;}
+.training-players{font-size:13px;color:var(--text2);margin-top:4px;line-height:20px;}
+.count{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums;}
+.att-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.dot-t-on{background:var(--red);}
+.dot-t-off{background:transparent;box-shadow:inset 0 0 0 1px var(--border);box-shadow:inset 0 0 0 1px rgba(127,127,127,0.35);}
+.dot-tu-on{background:var(--text);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--text);margin:0 2px;}
+.dot-tu-off{background:transparent;box-shadow:inset 0 0 0 1px rgba(127,127,127,0.35),0 0 0 2px var(--card),0 0 0 3px rgba(127,127,127,0.35);margin:0 2px;}
+.wa-preview{background:var(--bg);border-radius:var(--radius);padding:12px;margin:12px 16px;}
 .wa-bubble{background:white;border-radius:4px 14px 14px 14px;padding:10px 14px;font-size:14px;line-height:1.55;color:#111;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 3px rgba(0,0,0,0.1);}
 .wa-actions{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap;}
-.sec-title{font-size:17px;font-weight:700;margin:4px 0 12px;letter-spacing:-0.3px;}
-.del-btn{background:none;border:none;cursor:pointer;color:var(--text2);padding:6px;border-radius:6px;font-size:18px;line-height:1;display:flex;align-items:center;}
+.sec-title{font-size:20px;font-weight:600;margin:4px 0 12px;line-height:28px;}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:8px;margin:-8px -8px -8px 0;border-radius:8px;line-height:1;display:flex;align-items:center;transition:color 150ms var(--ease),background-color 150ms var(--ease);}
 .del-btn:active{color:var(--coral);background:var(--coral-light);}
-.toast{position:fixed;bottom:calc(90px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:#1a1a1a;color:white;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity 0.2s;z-index:999;white-space:nowrap;pointer-events:none;}
+.toast{position:fixed;bottom:calc(88px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:#171717;color:white;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:opacity 200ms var(--ease);z-index:999;white-space:nowrap;pointer-events:none;}
 .toast.show{opacity:1;}
-.empty{text-align:center;padding:36px 20px;color:var(--text2);font-size:14px;}
-.empty-icon{font-size:36px;margin-bottom:8px;}
-.info-box{background:var(--red-light);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--red-dark);line-height:1.45;margin:0 16px 14px;}
+.empty{text-align:center;padding:32px 20px;color:var(--text2);font-size:14px;}
+.empty-icon{display:flex;justify-content:center;margin-bottom:8px;color:var(--text3);}
+.empty-icon .ic{width:28px;height:28px;}
+.info-box{font-size:13px;color:var(--text2);line-height:20px;margin:0 16px 16px;}
 
 /* Drag & Drop */
-.drag-handle{cursor:grab;color:var(--text2);font-size:20px;padding:4px 2px;line-height:1;display:flex;align-items:center;touch-action:none;}
+.drag-handle{cursor:grab;color:var(--text3);padding:4px 0;line-height:1;display:flex;align-items:center;touch-action:none;}
 .drag-handle:active{cursor:grabbing;}
 .list-row.dragging{opacity:0.4;}
 .list-row.drag-over{border-top:2px solid var(--red);}
@@ -106,22 +115,24 @@ textarea{resize:vertical;min-height:80px;}
 .jg-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;flex-shrink:0;}
 
 /* Statistik */
-.stat-bar-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:0.5px solid var(--border);}
+.stat-bar-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:0.5px solid var(--border);}
 .stat-bar-row:last-child{border-bottom:none;}
-.stat-bar-name{font-size:13px;font-weight:600;width:80px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.stat-bar-wrap{flex:1;background:var(--bg);border-radius:20px;height:16px;overflow:hidden;}
-.stat-bar-fill{height:100%;border-radius:20px;transition:width 0.4s ease;}
-.stat-bar-num{font-size:12px;font-weight:600;width:36px;text-align:right;flex-shrink:0;}
+.stat-bar-name{font-size:14px;font-weight:500;width:72px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat-bar-wrap{flex:1;background:var(--bg);border-radius:4px;height:8px;overflow:hidden;}
+.stat-bar-fill{height:100%;border-radius:4px;background:var(--red);transform-origin:left;}
+.stat-bar-num{font-size:13px;font-weight:500;width:40px;color:var(--text2);font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;}
 
 /* Tab switcher inside section */
-.inner-tabs{display:flex;gap:0;background:var(--bg);border-radius:var(--radius-sm);padding:3px;margin-bottom:14px;}
-.inner-tab{flex:1;padding:8px;border:none;background:none;border-radius:6px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;font-family:inherit;}
-.inner-tab.active{background:var(--card);color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.inner-tabs{display:flex;gap:0;background:rgba(127,127,127,0.12);border-radius:var(--radius-sm);padding:2px;margin-bottom:16px;}
+.inner-tab{flex:1;padding:8px;border:none;background:none;border-radius:8px;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;font-family:inherit;transition:background-color 150ms var(--ease),color 150ms var(--ease);}
+.inner-tab.active{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,0.06);}
 
 /* Legende */
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
-.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);}
-.legend-dot{width:10px;height:10px;border-radius:50%;}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+.att-legend{display:flex;gap:16px;margin:0 0 12px;}
+.att-legend .legend-item{gap:8px;}
 /* Custom confirm dialog */
 .confirm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(20px + var(--safe-bottom));}
 .confirm-box{background:var(--card);border-radius:var(--radius);width:calc(100% - 32px);max-width:400px;overflow:hidden;}
@@ -136,10 +147,10 @@ textarea{resize:vertical;min-height:80px;}
 <div class="header">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;">
     <div>
-      <h1>⚽ Seeburger SV '99</h1>
+      <h1>Seeburger SV '99</h1>
       <p id="header-sub">Mein Kader</p>
     </div>
-    <button id="theme-toggle" onclick="toggleTheme()" style="background:rgba(255,255,255,0.2);border:none;border-radius:20px;padding:6px 12px;color:white;font-size:18px;cursor:pointer;margin-top:4px;-webkit-user-select:none;" title="Hell/Dunkel umschalten">🌙</button>
+    <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()" title="Hell/Dunkel umschalten" aria-label="Hell/Dunkel umschalten"></button>
   </div>
 </div>
 
@@ -152,7 +163,7 @@ textarea{resize:vertical;min-height:80px;}
   </div>
   <div id="jg-legend" class="legend"></div>
   <div class="card">
-    <div class="card-header">Kader <span style="font-size:11px;font-weight:400;">(halten &amp; ziehen zum Sortieren)</span></div>
+    <div class="card-header">Kader <span class="card-hint">Ziehen zum Sortieren</span></div>
     <div id="kader-list"></div>
   </div>
   <div class="card">
@@ -167,7 +178,7 @@ textarea{resize:vertical;min-height:80px;}
         <div><label class="form-label">Position</label><input type="text" id="n-pos" placeholder="z.B. Stürmer"></div>
       </div>
     </div>
-    <div class="form-group"><button class="btn btn-primary btn-full" onclick="addPlayer()">+ Hinzufügen</button></div>
+    <div class="form-group"><button class="btn btn-primary btn-full" onclick="addPlayer()">Spieler hinzufügen</button></div>
   </div>
 </div>
 
@@ -180,8 +191,8 @@ textarea{resize:vertical;min-height:80px;}
 <!-- TRAINING & TURNIERE -->
 <div id="sec-training" class="section">
   <div class="inner-tabs">
-    <button class="inner-tab active" id="itab-training" onclick="switchInnerTab('training')">⚽ Training</button>
-    <button class="inner-tab" id="itab-turnier" onclick="switchInnerTab('turnier')">🏆 Turnier</button>
+    <button class="inner-tab active" id="itab-training" onclick="switchInnerTab('training')">Training</button>
+    <button class="inner-tab" id="itab-turnier" onclick="switchInnerTab('turnier')">Turnier</button>
   </div>
 
   <!-- Training erfassen -->
@@ -194,10 +205,10 @@ textarea{resize:vertical;min-height:80px;}
           <div><label class="form-label">Thema</label><input type="text" id="t-topic" placeholder="z.B. Dribbling"></div>
         </div>
       </div>
-      <div class="form-group"><label class="form-label">Notizen</label><textarea id="t-notes" placeholder="Was wurde trainiert? Übungen, Besonderheiten..."></textarea></div>
+      <div class="form-group"><label class="form-label">Notizen</label><textarea id="t-notes" placeholder="Übungen, Besonderheiten"></textarea></div>
       <div class="form-group" style="padding-bottom:8px;"><label class="form-label">Wer war dabei?</label></div>
       <div class="check-grid" id="t-checklist"></div>
-      <div class="form-group"><button class="btn btn-primary btn-full" onclick="saveTraining()">💾 Training speichern</button></div>
+      <div class="form-group"><button class="btn btn-primary btn-full" onclick="saveTraining()">Training speichern</button></div>
     </div>
     <p class="sec-title" style="margin-top:4px;">Vergangene Trainings</p>
     <div class="card" id="past-trainings"></div>
@@ -213,10 +224,10 @@ textarea{resize:vertical;min-height:80px;}
           <div><label class="form-label">Turniername</label><input type="text" id="tu-name" placeholder="z.B. Stadtmeisterschaft"></div>
         </div>
       </div>
-      <div class="form-group"><label class="form-label">Ort / Notizen</label><textarea id="tu-notes" placeholder="Ort, Ergebnis, Besonderheiten..."></textarea></div>
+      <div class="form-group"><label class="form-label">Ort / Notizen</label><textarea id="tu-notes" placeholder="Ort, Ergebnis, Besonderheiten"></textarea></div>
       <div class="form-group" style="padding-bottom:8px;"><label class="form-label">Wer war dabei?</label></div>
       <div class="check-grid" id="tu-checklist"></div>
-      <div class="form-group"><button class="btn btn-primary btn-full" onclick="saveTurnier()">💾 Turnier speichern</button></div>
+      <div class="form-group"><button class="btn btn-primary btn-full" onclick="saveTurnier()">Turnier speichern</button></div>
     </div>
     <p class="sec-title" style="margin-top:4px;">Vergangene Turniere</p>
     <div class="card" id="past-turniere"></div>
@@ -232,8 +243,8 @@ textarea{resize:vertical;min-height:80px;}
 <!-- WHATSAPP -->
 <div id="sec-wa" class="section">
   <div class="inner-tabs">
-    <button class="inner-tab active" id="watab-training" onclick="switchWaTab('training')">⚽ Training</button>
-    <button class="inner-tab" id="watab-turnier" onclick="switchWaTab('turnier')">🏆 Turnier</button>
+    <button class="inner-tab active" id="watab-training" onclick="switchWaTab('training')">Training</button>
+    <button class="inner-tab" id="watab-turnier" onclick="switchWaTab('turnier')">Turnier</button>
   </div>
 
   <div id="wa-inner-training">
@@ -243,15 +254,15 @@ textarea{resize:vertical;min-height:80px;}
         <div><label class="form-label">Uhrzeit</label><input type="time" id="wa-time" value="17:00"></div>
         <div><label class="form-label">Ort</label><input type="text" id="wa-ort" placeholder="Sportplatz"></div>
       </div></div>
-      <div class="form-group"><button class="btn btn-primary btn-full" onclick="generateWA('training')">📋 Nachricht generieren</button></div>
+      <div class="form-group"><button class="btn btn-primary btn-full" onclick="generateWA('training')">Nachricht erstellen</button></div>
     </div>
     <div id="wa-result-training" style="display:none;">
       <div class="wa-preview"><div class="wa-bubble" id="wa-text-training"></div></div>
       <div class="wa-actions">
         <button class="btn btn-primary btn-sm" onclick="copyWA('training')">Kopieren</button>
-        <button class="btn btn-sm" onclick="openWA('training')">📲 WhatsApp öffnen</button>
+        <button class="btn btn-sm" onclick="openWA('training')">In WhatsApp öffnen</button>
       </div>
-      <div class="info-box">💡 Mit „WhatsApp öffnen" wird der Text direkt vorausgefüllt – du musst nur noch auf Senden tippen.</div>
+      <div class="info-box">„In WhatsApp öffnen“ füllt den Text vor, du musst nur noch auf Senden tippen</div>
     </div>
   </div>
 
@@ -263,15 +274,15 @@ textarea{resize:vertical;min-height:80px;}
         <div><label class="form-label">Ort</label><input type="text" id="wa-tu-ort" placeholder="Sportanlage"></div>
       </div></div>
       <div class="form-group"><label class="form-label">Turniername (optional)</label><input type="text" id="wa-tu-name" placeholder="z.B. Stadtmeisterschaft"></div>
-      <div class="form-group"><button class="btn btn-primary btn-full" onclick="generateWA('turnier')">📋 Nachricht generieren</button></div>
+      <div class="form-group"><button class="btn btn-primary btn-full" onclick="generateWA('turnier')">Nachricht erstellen</button></div>
     </div>
     <div id="wa-result-turnier" style="display:none;">
       <div class="wa-preview"><div class="wa-bubble" id="wa-text-turnier"></div></div>
       <div class="wa-actions">
         <button class="btn btn-primary btn-sm" onclick="copyWA('turnier')">Kopieren</button>
-        <button class="btn btn-sm" onclick="openWA('turnier')">📲 WhatsApp öffnen</button>
+        <button class="btn btn-sm" onclick="openWA('turnier')">In WhatsApp öffnen</button>
       </div>
-      <div class="info-box">💡 Mit „WhatsApp öffnen" wird der Text direkt vorausgefüllt – du musst nur noch auf Senden tippen.</div>
+      <div class="info-box">„In WhatsApp öffnen“ füllt den Text vor, du musst nur noch auf Senden tippen</div>
     </div>
   </div>
 </div>
@@ -312,6 +323,17 @@ textarea{resize:vertical;min-height:80px;}
 <div class="toast" id="toast"></div>
 
 <script>
+const ICONS={
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  grip:'<circle cx="9" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="18" r="1"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V9M18 17v-7"/>'
+};
+function ic(n){return`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;}
+function empty(icon,msg){return`<div class="empty"><div class="empty-icon">${ic(icon)}</div>${msg}</div>`;}
 let players = JSON.parse(localStorage.getItem('trainer_players') || 'null');
 let trainings = JSON.parse(localStorage.getItem('trainer_trainings') || '[]');
 let turniere = JSON.parse(localStorage.getItem('trainer_turniere') || '[]');
@@ -402,27 +424,30 @@ function renderKader(){
   leg.innerHTML=years.map(y=>{const col=getJgColor(y);return`<div class="legend-item"><div class="legend-dot" style="background:${col.bar}"></div>Jg. ${y}</div>`;}).join('');
 
   const list=document.getElementById('kader-list');
-  if(!players.length){list.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Noch keine Spieler eingetragen.</div>';return;}
+  if(!players.length){list.innerHTML=empty('users','Noch keine Spieler eingetragen');return;}
 
   list.innerHTML=players.map((p,i)=>{
     const r=attRate(p.id,trainings);
-    const badge=r===null?'':r>=75?`<span class="badge badge-green">${r}%</span>`:r>=50?`<span class="badge badge-amber">${r}%</span>`:`<span class="badge badge-coral">${r}%</span>`;
+    const badge=rateBadge(r);
     const col=getJgColor(p.year);
     return`<div class="list-row" draggable="true" data-idx="${i}" data-id="${p.id}"
       ondragstart="dragStart(event,${i})" ondragover="dragOver(event)" ondrop="dropOn(event,${i})" ondragend="dragEnd()">
-      <span class="drag-handle" title="Ziehen zum Sortieren">⠿</span>
-      <div class="avatar" style="background:${col.bg};color:${col.c};">${initials(p.name)}</div>
+      <span class="drag-handle" title="Ziehen zum Sortieren">${ic('grip')}</span>
+      <div class="avatar">${initials(p.name)}</div>
       <div class="info">
         <div class="info-name">${p.name}</div>
-        <div class="info-sub" style="display:flex;align-items:center;gap:6px;">
-          <span style="background:${col.bg};color:${col.c};font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;">Jg. ${p.year}</span>
-          ${p.pos?`<span>${p.pos}</span>`:''}
-        </div>
+        <div class="info-sub"><span class="jg"><span class="jg-dot" style="background:${col.bar}"></span>Jg. ${p.year}</span>${p.pos?` · ${p.pos}`:''}</div>
       </div>
       ${badge}
-      <button class="del-btn" onclick="delPlayer(${p.id})">🗑</button>
+      <button class="del-btn" onclick="delPlayer(${p.id})" aria-label="Spieler entfernen">${ic('trash')}</button>
     </div>`;
   }).join('');
+}
+
+function rateBadge(r){
+  if(r===null)return'';
+  const cls=r>=75?'badge-green':r>=50?'badge-amber':'badge-coral';
+  return`<span class="badge ${cls}">${r}%</span>`;
 }
 
 function attRate(pid,list){
@@ -434,7 +459,7 @@ function addPlayer(){
   const name=document.getElementById('n-name').value.trim();
   const year=parseInt(document.getElementById('n-year').value);
   const pos=document.getElementById('n-pos').value.trim();
-  if(!name||!year){toast('❌ Bitte Name und Jahrgang angeben');return;}
+  if(!name||!year){toast('Bitte Name und Jahrgang angeben');return;}
   getJgColor(year); // assign color now
   players.push({id:Date.now(),name,year,pos});
   save();
@@ -442,7 +467,7 @@ function addPlayer(){
   document.getElementById('n-year').value='';
   document.getElementById('n-pos').value='';
   renderKader();
-  toast('✅ Spieler hinzugefügt');
+  toast('Spieler hinzugefügt');
 }
 
 // Custom confirm (replaces native confirm() which is blocked in iOS PWA)
@@ -525,31 +550,33 @@ document.addEventListener('touchend',e=>{
 // ── ANWESENHEIT ───────────────────────────
 function renderAnwesenheit(){
   const el=document.getElementById('att-content');
-  if(!players.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Noch keine Spieler.</div>';return;}
-  if(!trainings.length&&!turniere.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Noch keine Trainings oder Turniere erfasst.</div>';return;}
+  if(!players.length){el.innerHTML=empty('users','Noch keine Spieler');return;}
+  if(!trainings.length&&!turniere.length){el.innerHTML=empty('calendar','Noch keine Trainings oder Turniere erfasst');return;}
   const allEvents=[...trainings.map(t=>({...t,type:'training'})),...turniere.map(t=>({...t,type:'turnier'}))].sort((a,b)=>a.date.localeCompare(b.date));
-  el.innerHTML=players.map(p=>{
-    const col=getJgColor(p.year);
+  el.innerHTML=`<div class="att-legend">
+      <span class="legend-item"><span class="dot dot-t-on"></span>Training</span>
+      <span class="legend-item"><span class="dot dot-tu-on"></span>Turnier</span>
+      <span class="legend-item"><span class="dot dot-t-off"></span>Gefehlt</span>
+    </div>`+players.map(p=>{
     const tTotal=trainings.length,tPres=trainings.filter(t=>t.present.includes(p.id)).length;
     const tuTotal=turniere.length,tuPres=turniere.filter(t=>t.present.includes(p.id)).length;
     const dots=allEvents.map(ev=>{
       const present=ev.present.includes(p.id);
-      const color=ev.type==='turnier'?(present?'#7F77DD':'#EEEDFE'):(present?'#C0001A':'rgba(0,0,0,0.12)');
-      return`<div class="dot" style="background:${color}" title="${ev.date} (${ev.type==='turnier'?'Turnier':'Training'})"></div>`;
+      const cls=(ev.type==='turnier'?'dot-tu-':'dot-t-')+(present?'on':'off');
+      return`<div class="dot ${cls}" title="${fmtDate(ev.date)} · ${ev.type==='turnier'?'Turnier':'Training'}${present?'':' · gefehlt'}"></div>`;
     }).join('');
     const tRate=tTotal?Math.round(tPres/tTotal*100):null;
-    const badge=tRate===null?'':tRate>=75?`<span class="badge badge-green">${tRate}%</span>`:tRate>=50?`<span class="badge badge-amber">${tRate}%</span>`:`<span class="badge badge-coral">${tRate}%</span>`;
-    return`<div class="card" style="margin-bottom:10px;">
-      <div class="list-row" style="padding:12px 16px;">
-        <div class="avatar" style="background:${col.bg};color:${col.c};width:36px;height:36px;font-size:13px;">${initials(p.name)}</div>
+    const badge=rateBadge(tRate);
+    return`<div class="card" style="margin-bottom:8px;">
+      <div class="list-row" style="border-bottom:none;padding-bottom:0;">
+        <div class="avatar" style="width:36px;height:36px;font-size:14px;border-radius:8px;">${initials(p.name)}</div>
         <div class="info">
           <div class="info-name">${p.name}</div>
-          <div class="info-sub">⚽ ${tPres}/${tTotal} · 🏆 ${tuPres}/${tuTotal}</div>
+          <div class="info-sub">Training ${tPres}/${tTotal} · Turnier ${tuPres}/${tuTotal}</div>
         </div>
         ${badge}
       </div>
-      <div style="padding:0 16px 12px;">
-        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">🟢 Training &nbsp;🟣 Turnier &nbsp;⬜ Fehlend</div>
+      <div style="padding:4px 16px 16px 64px;">
         <div class="att-dots">${dots}</div>
       </div>
     </div>`;
@@ -567,7 +594,7 @@ function renderTrainingSection(){
       ${p.name}</label>`;
   }).join('');
   const el=document.getElementById('past-trainings');
-  if(!trainings.length){el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Noch keine Trainings.</div>';return;}
+  if(!trainings.length){el.innerHTML=empty('clipboard','Noch keine Trainings');return;}
   el.innerHTML=[...trainings].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
     const names=t.present.map(id=>players.find(p=>p.id===id)?.name).filter(Boolean);
     return`<div class="training-row">
@@ -575,11 +602,11 @@ function renderTrainingSection(){
         <span class="training-date">${fmtDate(t.date)}</span>
         <div style="display:flex;align-items:center;gap:8px;">
           ${t.topic?`<span class="tag">${t.topic}</span>`:''}
-          <button class="del-btn" onclick="delTraining('${t.id}')">🗑</button>
+          <button class="del-btn" onclick="delTraining('${t.id}')" aria-label="Training löschen">${ic('trash')}</button>
         </div>
       </div>
       ${t.notes?`<div class="training-note">${t.notes}</div>`:''}
-      <div class="training-players">👥 ${names.length?names.join(', '):'–'} <span style="color:var(--red);font-weight:600;">(${names.length}/${players.length})</span></div>
+      <div class="training-players"><span class="count">${names.length}/${players.length} dabei</span> · ${names.length?names.join(', '):'–'}</div>
     </div>`;
   }).join('');
 }
@@ -589,14 +616,14 @@ function saveTraining(){
   const topic=document.getElementById('t-topic').value.trim();
   const notes=document.getElementById('t-notes').value.trim();
   const present=[...document.querySelectorAll('.tcheck:checked')].map(e=>parseInt(e.value));
-  if(!date){toast('❌ Bitte Datum angeben');return;}
+  if(!date){toast('Bitte Datum angeben');return;}
   trainings=trainings.filter(t=>t.date!==date);
   trainings.push({id:Date.now().toString(),date,topic,notes,present});
   save();
   document.getElementById('t-topic').value='';
   document.getElementById('t-notes').value='';
   renderTrainingSection();
-  toast('✅ Training gespeichert');
+  toast('Training gespeichert');
 }
 
 function delTraining(id){
@@ -618,19 +645,19 @@ function renderTurnierSection(){
       ${p.name}</label>`;
   }).join('');
   const el=document.getElementById('past-turniere');
-  if(!turniere.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏆</div>Noch keine Turniere.</div>';return;}
+  if(!turniere.length){el.innerHTML=empty('trophy','Noch keine Turniere');return;}
   el.innerHTML=[...turniere].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
     const names=t.present.map(id=>players.find(p=>p.id===id)?.name).filter(Boolean);
     return`<div class="training-row">
       <div class="training-top">
         <span class="training-date">${fmtDate(t.date)}</span>
         <div style="display:flex;align-items:center;gap:8px;">
-          ${t.name?`<span class="tag tag-turnier">🏆 ${t.name}</span>`:''}
-          <button class="del-btn" onclick="delTurnier('${t.id}')">🗑</button>
+          ${t.name?`<span class="tag tag-turnier">${t.name}</span>`:''}
+          <button class="del-btn" onclick="delTurnier('${t.id}')" aria-label="Turnier löschen">${ic('trash')}</button>
         </div>
       </div>
       ${t.notes?`<div class="training-note">${t.notes}</div>`:''}
-      <div class="training-players">👥 ${names.length?names.join(', '):'–'} <span style="color:#7F77DD;font-weight:600;">(${names.length}/${players.length})</span></div>
+      <div class="training-players"><span class="count">${names.length}/${players.length} dabei</span> · ${names.length?names.join(', '):'–'}</div>
     </div>`;
   }).join('');
 }
@@ -640,14 +667,14 @@ function saveTurnier(){
   const name=document.getElementById('tu-name').value.trim();
   const notes=document.getElementById('tu-notes').value.trim();
   const present=[...document.querySelectorAll('.tucheck:checked')].map(e=>parseInt(e.value));
-  if(!date){toast('❌ Bitte Datum angeben');return;}
+  if(!date){toast('Bitte Datum angeben');return;}
   turniere=turniere.filter(t=>t.date!==date);
   turniere.push({id:Date.now().toString(),date,name,notes,present});
   save();
   document.getElementById('tu-name').value='';
   document.getElementById('tu-notes').value='';
   renderTurnierSection();
-  toast('✅ Turnier gespeichert');
+  toast('Turnier gespeichert');
 }
 
 function delTurnier(id){
@@ -661,7 +688,7 @@ function delTurnier(id){
 // ── STATISTIK ─────────────────────────────
 function renderStatistik(){
   const el=document.getElementById('stat-content');
-  if(!players.length){el.innerHTML='<div class="empty"><div class="empty-icon">📊</div>Noch keine Spieler.</div>';return;}
+  if(!players.length){el.innerHTML=empty('chart','Noch keine Spieler');return;}
 
   const tTotal=trainings.length,tuTotal=turniere.length,total=tTotal+tuTotal;
 
@@ -672,7 +699,7 @@ function renderStatistik(){
     <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Gesamt</div></div>
   </div>`;
 
-  if(!total){el.innerHTML=html+'<div class="empty"><div class="empty-icon">📊</div>Noch keine Events erfasst.</div>';return;}
+  if(!total){el.innerHTML=html+empty('chart','Noch keine Trainings oder Turniere erfasst');return;}
 
   // Sort players by attendance desc
   const ranked=[...players].map(p=>{
@@ -681,27 +708,27 @@ function renderStatistik(){
     return{...p,tPres,tuPres,totalPres:tPres+tuPres};
   }).sort((a,b)=>b.totalPres-a.totalPres);
 
-  html+=`<div class="card"><div class="card-header">Training-Anwesenheit (nach Anzahl)</div><div>`;
+  html+=`<div class="card"><div class="card-header">Training-Anwesenheit <span class="card-hint">${tTotal} Trainings</span></div><div>`;
   html+=ranked.map(p=>{
     const col=getJgColor(p.year);
     const pct=tTotal?Math.round(p.tPres/tTotal*100):0;
     return`<div class="stat-bar-row">
       <div class="stat-bar-name" title="${p.name}">${p.name.split(' ')[0]}</div>
-      <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;background:${col.bar};"></div></div>
-      <div class="stat-bar-num" style="color:${col.bar};">${p.tPres}/${tTotal}</div>
+      <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;"></div></div>
+      <div class="stat-bar-num">${p.tPres}/${tTotal}</div>
     </div>`;
   }).join('');
   html+=`</div></div>`;
 
   if(tuTotal){
-    html+=`<div class="card"><div class="card-header">Turnier-Teilnahme</div><div>`;
+    html+=`<div class="card"><div class="card-header">Turnier-Teilnahme <span class="card-hint">${tuTotal} Turniere</span></div><div>`;
     html+=ranked.map(p=>{
       const col=getJgColor(p.year);
       const pct=Math.round(p.tuPres/tuTotal*100);
       return`<div class="stat-bar-row">
         <div class="stat-bar-name" title="${p.name}">${p.name.split(' ')[0]}</div>
-        <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;background:#7F77DD;"></div></div>
-        <div class="stat-bar-num" style="color:#7F77DD;">${p.tuPres}/${tuTotal}</div>
+        <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;background:var(--text);"></div></div>
+        <div class="stat-bar-num">${p.tuPres}/${tuTotal}</div>
       </div>`;
     }).join('');
     html+=`</div></div>`;
@@ -710,16 +737,16 @@ function renderStatistik(){
   // By Jahrgang
   const years=[...new Set(players.map(p=>p.year))].sort();
   if(years.length>1){
-    html+=`<div class="card"><div class="card-header">Nach Jahrgang (Ø Trainings)</div><div>`;
+    html+=`<div class="card"><div class="card-header">Nach Jahrgang <span class="card-hint">Ø Trainings</span></div><div>`;
     html+=years.map(y=>{
       const col=getJgColor(y);
       const grp=players.filter(p=>p.year===y);
       const avg=grp.length?Math.round(grp.reduce((s,p)=>s+trainings.filter(t=>t.present.includes(p.id)).length,0)/grp.length):0;
       const pct=tTotal?Math.round(avg/tTotal*100):0;
       return`<div class="stat-bar-row">
-        <div class="stat-bar-name">Jg. ${y}</div>
-        <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;background:${col.bar};"></div></div>
-        <div class="stat-bar-num" style="color:${col.bar};">${avg}/${tTotal}</div>
+        <div class="stat-bar-name"><span class="jg"><span class="jg-dot" style="background:${col.bar}"></span>Jg. ${y}</span></div>
+        <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;"></div></div>
+        <div class="stat-bar-num">${avg}/${tTotal}</div>
       </div>`;
     }).join('');
     html+=`</div></div>`;
@@ -735,7 +762,7 @@ function generateWA(type){
   const d=document.getElementById(isT?'wa-date':'wa-tu-date').value;
   const t=document.getElementById(isT?'wa-time':'wa-tu-time').value;
   const ort=document.getElementById(isT?'wa-ort':'wa-tu-ort').value.trim()||(isT?'Sportplatz':'Sportanlage');
-  if(!d){toast('❌ Bitte Datum angeben');return;}
+  if(!d){toast('Bitte Datum angeben');return;}
   let text;
   if(isT){
     text=`⚽ *Training-Umfrage*\n\nHallo zusammen! Wer ist *${fmtDateLong(d)}* beim Training dabei?\n\n🕐 Uhrzeit: ${t} Uhr\n📍 Ort: ${ort}\n\nBitte kurz Bescheid geben:\n✅ Ich bin dabei\n❌ Ich kann nicht kommen\n\nBitte auch Bescheid geben, wenn jemand zu spät kommt. Danke! 🙏`;
@@ -747,16 +774,18 @@ function generateWA(type){
   document.getElementById('wa-result-'+type).style.display='block';
   window._waTexts[type]=text;
 }
-function copyWA(type){navigator.clipboard.writeText(window._waTexts[type]||'').then(()=>toast('✅ Text kopiert!'));}
+function copyWA(type){navigator.clipboard.writeText(window._waTexts[type]||'').then(()=>toast('Text kopiert'));}
 function openWA(type){window.open('https://wa.me/?text='+encodeURIComponent(window._waTexts[type]||''),'_blank');}
 
 // Theme toggle
 const root=document.documentElement;
+const MOON='<svg class="ic" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+const SUN='<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 function applyTheme(mode){
   root.classList.remove('dark','light');
-  if(mode==='dark'){root.classList.add('dark');document.getElementById('theme-toggle').textContent='☀️';}
-  else if(mode==='light'){root.classList.add('light');document.getElementById('theme-toggle').textContent='🌙';}
-  else{document.getElementById('theme-toggle').textContent=window.matchMedia('(prefers-color-scheme:dark)').matches?'☀️':'🌙';}
+  if(mode==='dark'){root.classList.add('dark');document.getElementById('theme-toggle').innerHTML=SUN;}
+  else if(mode==='light'){root.classList.add('light');document.getElementById('theme-toggle').innerHTML=MOON;}
+  else{document.getElementById('theme-toggle').innerHTML=window.matchMedia('(prefers-color-scheme:dark)').matches?SUN:MOON;}
 }
 function toggleTheme(){
   const cur=localStorage.getItem('trainer_theme')||'auto';
