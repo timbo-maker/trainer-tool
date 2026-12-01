@@ -163,7 +163,7 @@ textarea{resize:vertical;min-height:80px;}
   </div>
   <div id="jg-legend" class="legend"></div>
   <div class="card">
-    <div class="card-header">Kader <span class="card-hint">Ziehen zum Sortieren</span></div>
+    <div class="card-header">Kader <span class="card-hint">Name antippen zum Bearbeiten</span></div>
     <div id="kader-list"></div>
   </div>
   <div class="card">
@@ -178,6 +178,7 @@ textarea{resize:vertical;min-height:80px;}
         <div><label class="form-label">Position</label><input type="text" id="n-pos" placeholder="z.B. Stürmer"></div>
       </div>
     </div>
+    <div class="form-group"><label class="form-label">Dabei seit</label><input type="date" id="n-joined"></div>
     <div class="form-group"><button class="btn btn-primary btn-full" onclick="addPlayer()">Spieler hinzufügen</button></div>
   </div>
 </div>
@@ -320,6 +321,19 @@ textarea{resize:vertical;min-height:80px;}
     </div>
   </div>
 </div>
+<div id="joined-backdrop" class="confirm-backdrop" style="display:none;">
+  <div class="confirm-box">
+    <div class="confirm-msg" id="joined-title">Dabei seit</div>
+    <div style="padding:0 20px 16px;">
+      <input type="date" id="joined-date">
+      <div class="info-sub" style="margin-top:8px;">Leer lassen, wenn von Anfang an dabei</div>
+    </div>
+    <div class="confirm-btns">
+      <button onclick="closeJoined(false)">Abbrechen</button>
+      <button onclick="closeJoined(true)">Speichern</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -427,16 +441,16 @@ function renderKader(){
   if(!players.length){list.innerHTML=empty('users','Noch keine Spieler eingetragen');return;}
 
   list.innerHTML=players.map((p,i)=>{
-    const r=attRate(p.id,trainings);
+    const r=attRate(p,trainings);
     const badge=rateBadge(r);
     const col=getJgColor(p.year);
     return`<div class="list-row" draggable="true" data-idx="${i}" data-id="${p.id}"
       ondragstart="dragStart(event,${i})" ondragover="dragOver(event)" ondrop="dropOn(event,${i})" ondragend="dragEnd()">
       <span class="drag-handle" title="Ziehen zum Sortieren">${ic('grip')}</span>
       <div class="avatar">${initials(p.name)}</div>
-      <div class="info">
+      <div class="info" onclick="editJoined(${p.id})" style="cursor:pointer;">
         <div class="info-name">${p.name}</div>
-        <div class="info-sub"><span class="jg"><span class="jg-dot" style="background:${col.bar}"></span>Jg. ${p.year}</span>${p.pos?` · ${p.pos}`:''}</div>
+        <div class="info-sub"><span class="jg"><span class="jg-dot" style="background:${col.bar}"></span>Jg. ${p.year}</span>${p.pos?` · ${p.pos}`:''}${p.joined?` · seit ${fmtShort(p.joined)}`:''}</div>
       </div>
       ${badge}
       <button class="del-btn" onclick="delPlayer(${p.id})" aria-label="Spieler entfernen">${ic('trash')}</button>
@@ -450,22 +464,47 @@ function rateBadge(r){
   return`<span class="badge ${cls}">${r}%</span>`;
 }
 
-function attRate(pid,list){
-  if(!list.length)return null;
-  return Math.round(list.filter(t=>t.present.map(Number).includes(Number(pid))).length/list.length*100);
+// Quoten zählen nur Events ab Beitritt (joined = 'YYYY-MM-DD', fehlt = von Anfang an)
+function since(p,list){return p.joined?list.filter(e=>e.date>=p.joined):list;}
+function playersAt(date){return players.filter(p=>!p.joined||p.joined<=date);}
+function fmtShort(d){const[y,m,day]=d.split('-');return`${day}.${m}.${y}`;}
+
+function attRate(p,list){
+  const l=since(p,list);
+  if(!l.length)return null;
+  return Math.round(l.filter(t=>t.present.map(Number).includes(Number(p.id))).length/l.length*100);
+}
+
+let joinedId=null;
+function editJoined(id){
+  const p=players.find(x=>Number(x.id)===Number(id));
+  joinedId=p.id;
+  document.getElementById('joined-title').textContent=`${p.name} ist dabei seit`;
+  document.getElementById('joined-date').value=p.joined||'';
+  document.getElementById('joined-backdrop').style.display='flex';
+}
+function closeJoined(ok){
+  document.getElementById('joined-backdrop').style.display='none';
+  if(!ok)return;
+  const p=players.find(x=>x.id===joinedId);
+  p.joined=document.getElementById('joined-date').value||undefined;
+  save();renderKader();
+  toast('Gespeichert');
 }
 
 function addPlayer(){
   const name=document.getElementById('n-name').value.trim();
   const year=parseInt(document.getElementById('n-year').value);
   const pos=document.getElementById('n-pos').value.trim();
+  const joined=document.getElementById('n-joined').value||undefined;
   if(!name||!year){toast('Bitte Name und Jahrgang angeben');return;}
   getJgColor(year); // assign color now
-  players.push({id:Date.now(),name,year,pos});
+  players.push({id:Date.now(),name,year,pos,joined});
   save();
   document.getElementById('n-name').value='';
   document.getElementById('n-year').value='';
   document.getElementById('n-pos').value='';
+  document.getElementById('n-joined').value=today();
   renderKader();
   toast('Spieler hinzugefügt');
 }
@@ -558,9 +597,10 @@ function renderAnwesenheit(){
       <span class="legend-item"><span class="dot dot-tu-on"></span>Turnier</span>
       <span class="legend-item"><span class="dot dot-t-off"></span>Gefehlt</span>
     </div>`+players.map(p=>{
-    const tTotal=trainings.length,tPres=trainings.filter(t=>t.present.includes(p.id)).length;
-    const tuTotal=turniere.length,tuPres=turniere.filter(t=>t.present.includes(p.id)).length;
-    const dots=allEvents.map(ev=>{
+    const tl=since(p,trainings),tul=since(p,turniere);
+    const tTotal=tl.length,tPres=tl.filter(t=>t.present.includes(p.id)).length;
+    const tuTotal=tul.length,tuPres=tul.filter(t=>t.present.includes(p.id)).length;
+    const dots=since(p,allEvents).map(ev=>{
       const present=ev.present.includes(p.id);
       const cls=(ev.type==='turnier'?'dot-tu-':'dot-t-')+(present?'on':'off');
       return`<div class="dot ${cls}" title="${fmtDate(ev.date)} · ${ev.type==='turnier'?'Turnier':'Training'}${present?'':' · gefehlt'}"></div>`;
@@ -606,7 +646,7 @@ function renderTrainingSection(){
         </div>
       </div>
       ${t.notes?`<div class="training-note">${t.notes}</div>`:''}
-      <div class="training-players"><span class="count">${names.length}/${players.length} dabei</span> · ${names.length?names.join(', '):'–'}</div>
+      <div class="training-players"><span class="count">${names.length}/${playersAt(t.date).length} dabei</span> · ${names.length?names.join(', '):'–'}</div>
     </div>`;
   }).join('');
 }
@@ -657,7 +697,7 @@ function renderTurnierSection(){
         </div>
       </div>
       ${t.notes?`<div class="training-note">${t.notes}</div>`:''}
-      <div class="training-players"><span class="count">${names.length}/${players.length} dabei</span> · ${names.length?names.join(', '):'–'}</div>
+      <div class="training-players"><span class="count">${names.length}/${playersAt(t.date).length} dabei</span> · ${names.length?names.join(', '):'–'}</div>
     </div>`;
   }).join('');
 }
@@ -703,19 +743,20 @@ function renderStatistik(){
 
   // Sort players by attendance desc
   const ranked=[...players].map(p=>{
-    const tPres=trainings.filter(t=>t.present.includes(p.id)).length;
-    const tuPres=turniere.filter(t=>t.present.includes(p.id)).length;
-    return{...p,tPres,tuPres,totalPres:tPres+tuPres};
-  }).sort((a,b)=>b.totalPres-a.totalPres);
+    const tl=since(p,trainings),tul=since(p,turniere);
+    const tPres=tl.filter(t=>t.present.includes(p.id)).length;
+    const tuPres=tul.filter(t=>t.present.includes(p.id)).length;
+    return{...p,tPres,tuPres,tTot:tl.length,tuTot:tul.length,rate:tl.length?tPres/tl.length:0};
+  }).sort((a,b)=>b.rate-a.rate||b.tPres-a.tPres);
 
   html+=`<div class="card"><div class="card-header">Training-Anwesenheit <span class="card-hint">${tTotal} Trainings</span></div><div>`;
   html+=ranked.map(p=>{
     const col=getJgColor(p.year);
-    const pct=tTotal?Math.round(p.tPres/tTotal*100):0;
+    const pct=p.tTot?Math.round(p.tPres/p.tTot*100):0;
     return`<div class="stat-bar-row">
       <div class="stat-bar-name" title="${p.name}">${p.name.split(' ')[0]}</div>
       <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;"></div></div>
-      <div class="stat-bar-num">${p.tPres}/${tTotal}</div>
+      <div class="stat-bar-num">${p.tPres}/${p.tTot}</div>
     </div>`;
   }).join('');
   html+=`</div></div>`;
@@ -724,11 +765,11 @@ function renderStatistik(){
     html+=`<div class="card"><div class="card-header">Turnier-Teilnahme <span class="card-hint">${tuTotal} Turniere</span></div><div>`;
     html+=ranked.map(p=>{
       const col=getJgColor(p.year);
-      const pct=Math.round(p.tuPres/tuTotal*100);
+      const pct=p.tuTot?Math.round(p.tuPres/p.tuTot*100):0;
       return`<div class="stat-bar-row">
         <div class="stat-bar-name" title="${p.name}">${p.name.split(' ')[0]}</div>
         <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;background:var(--text);"></div></div>
-        <div class="stat-bar-num">${p.tuPres}/${tuTotal}</div>
+        <div class="stat-bar-num">${p.tuPres}/${p.tuTot}</div>
       </div>`;
     }).join('');
     html+=`</div></div>`;
@@ -737,16 +778,15 @@ function renderStatistik(){
   // By Jahrgang
   const years=[...new Set(players.map(p=>p.year))].sort();
   if(years.length>1){
-    html+=`<div class="card"><div class="card-header">Nach Jahrgang <span class="card-hint">Ø Trainings</span></div><div>`;
+    html+=`<div class="card"><div class="card-header">Nach Jahrgang <span class="card-hint">Ø Anwesenheit</span></div><div>`;
     html+=years.map(y=>{
       const col=getJgColor(y);
       const grp=players.filter(p=>p.year===y);
-      const avg=grp.length?Math.round(grp.reduce((s,p)=>s+trainings.filter(t=>t.present.includes(p.id)).length,0)/grp.length):0;
-      const pct=tTotal?Math.round(avg/tTotal*100):0;
+      const pct=grp.length?Math.round(grp.reduce((s,p)=>s+(attRate(p,trainings)||0),0)/grp.length):0;
       return`<div class="stat-bar-row">
         <div class="stat-bar-name"><span class="jg"><span class="jg-dot" style="background:${col.bar}"></span>Jg. ${y}</span></div>
         <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;"></div></div>
-        <div class="stat-bar-num">${avg}/${tTotal}</div>
+        <div class="stat-bar-num">${pct}%</div>
       </div>`;
     }).join('');
     html+=`</div></div>`;
@@ -800,6 +840,8 @@ function toggleTheme(){
 applyTheme(localStorage.getItem('trainer_theme')||'auto');
 
 // Init
+function today(){return new Date().toISOString().slice(0,10);}
+document.getElementById('n-joined').value=today();
 renderKader();
 </script>
 </body>
